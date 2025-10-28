@@ -35,6 +35,7 @@ req.onreadystatechange = () => {
     }
     let parsed = JSON.parse(req.responseText);
     todoList = parsed.record;
+    updateTodoList();
 };
 
 req.open("GET", "https://api.jsonbin.io/v3/b/" + JSONBIN_BIN_ID + "/" + JSONBIN_BIN_VERSION, true);
@@ -59,46 +60,71 @@ async function saveToJSON() {
 }
 
 let updateTodoList = function () {
-    let todoListDiv = document.getElementById("todoListView");
-    let filterInput = document.getElementById("inputSearch");
+    const filterInput = document.getElementById("inputSearch");
+    const filterValue = (filterInput && filterInput.value) ? filterInput.value.trim() : "";
 
-    while (todoListDiv.firstChild) todoListDiv.removeChild(todoListDiv.firstChild);
-    for (let todo in todoList) {
-        if ((filterInput.value === "") || (todoList[todo].title.includes(filterInput.value)) || (todoList[todo].description.includes(filterInput.value))) {
-            let newElement = document.createElement("p");
-            let newContent = document.createTextNode(todoList[todo].title + " " + todoList[todo].description);
-            newElement.appendChild(newContent);
-            todoListDiv.appendChild(newElement);
-
-            let newDeleteButton = document.createElement("input");
-            newDeleteButton.type = "button";
-            newDeleteButton.value = "x";
-            newDeleteButton.addEventListener("click", function () {
-                deleteTodo(todo);
-            });
-            newElement.appendChild(newDeleteButton);
-        }
+    const tbody = document.getElementById("todoTableBody");
+    if (!tbody) {
+        console.error("Brak elementu tbody o id `todoTableBody`");
+        return;
     }
 
-}
+    tbody.innerHTML = "";
 
-setInterval(updateTodoList, 1000);
+    for (let i = 0; i < todoList.length; i++) {
+        const item = todoList[i];
+        const title = item.title || "";
+        const description = item.description || "";
+        const place = item.place || "";
+        const category = item.category || "";
+        const dueDate = item.dueDate.substring(0, 10) || "";
+
+        // Filtrowanie
+        if (filterValue !== "") {
+            const combined = (title + " " + description + " " + place + " " + category).toLowerCase();
+            if (!combined.includes(filterValue.toLowerCase())) continue;
+        }
+
+        // Tworzenie wiersza
+        const row = document.createElement("tr");
+        [title, description, place, dueDate, category].forEach(text => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            row.appendChild(td);
+        });
+
+        // Przyciski akcji
+        const delTd = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.innerText = "Usuń";
+        delBtn.addEventListener("click", async () => {
+            await deleteTodo(i);
+        });
+        delTd.appendChild(delBtn);
+        row.appendChild(delTd);
+
+        tbody.appendChild(row);
+    }
+};
+
+//setInterval(updateTodoList, 1000);
 
 let deleteTodo = async function (index) {
     todoList.splice(index, 1);
     await saveToJSON();
+    updateTodoList();
 }
 
 let addTodo = async function () {
-    let inputTitle = document.getElementById("inputTitle");
-    let inputDescription = document.getElementById("inputDescription");
-    let inputPlace = document.getElementById("inputPlace");
-    let inputDate = document.getElementById("inputDate");
+    const inputTitle = document.getElementById("inputTitle");
+    const inputDescription = document.getElementById("inputDescription");
+    const inputPlace = document.getElementById("inputPlace");
+    const inputDate = document.getElementById("inputDate");
 
-    let newTitle = inputTitle.value;
-    let newDescription = inputDescription.value;
-    let newPlace = inputPlace.value;
-    let newDate = new Date(inputDate.value);
+    const newTitle = inputTitle.value;
+    const newDescription = inputDescription.value;
+    const newPlace = inputPlace.value;
+    const newDate = new Date(inputDate.value);
 
     let newTodo = {
         title: newTitle, description: newDescription, place: newPlace, category: '', dueDate: newDate
@@ -106,4 +132,5 @@ let addTodo = async function () {
     todoList.push(newTodo);
     // window.localStorage.setItem("todos", JSON.stringify(todoList));
     await saveToJSON();
+    updateTodoList();
 }

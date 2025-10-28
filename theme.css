@@ -8,3 +8,20 @@ body {
 h1 {
     color: #007BFF;
 }
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th {
+    border: 1px solid #ccc;
+    padding: 6px;
+    text-align: left;
+    background: #f0f0f0;
+}
+
+td {
+    border: 1px solid #ccc;
+    padding: 6px;
+}

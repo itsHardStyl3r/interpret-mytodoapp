@@ -2,18 +2,32 @@
 <html lang="pl">
   <head>
     <link rel="stylesheet" type="text/css" href="theme.css">
-    <script src="config.js"></script>
-    <script src="scripts.js"></script>
+    <meta charset="UTF-8">
+    <script src="config.js" charset="UTF-8"></script>
+    <script src="scripts.js" charset="UTF-8"></script>
     <title>MyTODO App</title>
   </head>
   <body>
     <div class="header">
       <h1>MyNotes</h1>
       <label for="inputSearch">Search</label>
-      <input type="text" id="inputSearch"
-             placeholder="Type your search here..."/>
+      <input type="text" id="inputSearch" placeholder="Type your search here..."/>
     </div>
-    <div id="todoListView"></div>
+    <div id="todoListView">
+      <table>
+        <thead>
+        <tr>
+          <th>Tytuł</th>
+          <th>Description</th>
+          <th>Pokój</th>
+          <th>Do kiedy?</th>
+          <th>Kategoria</th>
+          <th>Zarządzanie</th>
+        </tr>
+        </thead>
+        <tbody id="todoTableBody"></tbody>
+      </table>
+    </div>
     <form>
       <label for="inputTitle">Title</label>
       <input type="text" id="inputTitle"/>
@@ -22,7 +36,7 @@
       <label for="inputPlace">Place</label>
       <input type="text" id="inputPlace"/>
       <label for="inputDate">Due date</label>
-      <input type="date" id="inputDate"/>
+      <input type="date" id="inputDate" value="2025-11-10"/>
       <input type="button" value="add" onclick="addTodo()"/>
     </form>
   </body>
