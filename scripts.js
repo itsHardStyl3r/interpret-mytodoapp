@@ -97,6 +97,7 @@ let updateTodoList = function () {
         const delTd = document.createElement("td");
         const delBtn = document.createElement("button");
         delBtn.innerText = "Usuń";
+        delBtn.className = "btn btn-outline-danger btn-sm";
         delBtn.addEventListener("click", async () => {
             await deleteTodo(i);
         });
