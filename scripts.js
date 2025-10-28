@@ -61,7 +61,12 @@ async function saveToJSON() {
 
 let updateTodoList = function () {
     const filterInput = document.getElementById("inputSearch");
-    const filterValue = (filterInput && filterInput.value) ? filterInput.value.trim() : "";
+    const filterValue = (filterInput && filterInput.value) ? filterInput.value.trim().toLowerCase() : "";
+
+    const fromInput = document.getElementById("filterFromDate");
+    const toInput = document.getElementById("filterToDate");
+    const fromDate = (fromInput && fromInput.value) ? new Date(fromInput.value) : null;
+    const toDate = (toInput && toInput.value) ? new Date(toInput.value) : null;
 
     const tbody = document.getElementById("todoTableBody");
     if (!tbody) {
@@ -71,21 +76,38 @@ let updateTodoList = function () {
 
     tbody.innerHTML = "";
 
-    for (let i = 0; i < todoList.length; i++) {
-        const item = todoList[i];
+    const mapped = todoList.map((item, idx) => ({item, idx}));
+
+    const filtered = mapped.filter(({item}) => {
+        const title = (item.title || "").toLowerCase();
+        const description = (item.description || "").toLowerCase();
+        const place = (item.place || "").toLowerCase();
+        const category = (item.category || "").toLowerCase();
+
+        if (filterValue) {
+            const combined = (title + " " + description + " " + place + " " + category);
+            if (!combined.includes(filterValue)) return false;
+        }
+
+        const itemDue = item.dueDate ? new Date(item.dueDate) : null;
+        if (fromDate) {
+            if (!itemDue) return false;
+            if (itemDue < new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate())) return false;
+        }
+        if (toDate) {
+            if (!itemDue) return false;
+            if (itemDue > new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate(), 23, 59, 59, 999)) return false;
+        }
+        return true;
+    });
+
+    filtered.forEach(({item, idx}) => {
         const title = item.title || "";
         const description = item.description || "";
         const place = item.place || "";
         const category = item.category || "";
-        const dueDate = item.dueDate.substring(0, 10) || "";
+        const dueDate = item.dueDate ? item.dueDate.substring(0, 10) : "";
 
-        // Filtrowanie
-        if (filterValue !== "") {
-            const combined = (title + " " + description + " " + place + " " + category).toLowerCase();
-            if (!combined.includes(filterValue.toLowerCase())) continue;
-        }
-
-        // Tworzenie wiersza
         const row = document.createElement("tr");
         [title, description, place, dueDate, category].forEach(text => {
             const td = document.createElement("td");
@@ -93,19 +115,18 @@ let updateTodoList = function () {
             row.appendChild(td);
         });
 
-        // Przyciski akcji
         const delTd = document.createElement("td");
         const delBtn = document.createElement("button");
         delBtn.innerText = "Usuń";
         delBtn.className = "btn btn-outline-danger btn-sm";
         delBtn.addEventListener("click", async () => {
-            await deleteTodo(i);
+            await deleteTodo(idx);
         });
         delTd.appendChild(delBtn);
         row.appendChild(delTd);
 
         tbody.appendChild(row);
-    }
+    });
 };
 
 //setInterval(updateTodoList, 1000);
@@ -128,7 +149,7 @@ let addTodo = async function () {
     const newDate = new Date(inputDate.value);
 
     let newTodo = {
-        title: newTitle, description: newDescription, place: newPlace, category: '', dueDate: newDate
+        title: newTitle, description: newDescription, place: newPlace, category: category || '', dueDate: newDate
     };
     todoList.push(newTodo);
     // window.localStorage.setItem("todos", JSON.stringify(todoList));

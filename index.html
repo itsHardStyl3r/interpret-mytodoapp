@@ -11,10 +11,16 @@
     <main class="container mt-5">
       <div class="bg-body-tertiary p-5 rounded">
         <h1>Moje notatki</h1>
-        <p class="lead">
-          <label for="inputSearch">Wyszukaj</label>
-          <input type="text" id="inputSearch" placeholder="..." oninput="updateTodoList()"/>
-        </p>
+        <hr>
+        <h4>Filtrowanie</h4>
+        <div class="input-group mb-3">
+          <label for="inputSearch" class="input-group-text">Wyszukaj</label>
+          <input type="text" id="inputSearch" class="form-control" placeholder="..." oninput="updateTodoList()"/>
+          <label for="filterFromDate" class="input-group-text">Data od</label>
+          <input type="date" id="filterFromDate" class="form-control" oninput="updateTodoList()"/>
+          <label for="filterToDate" class="input-group-text">Data do</label>
+          <input type="date" id="filterToDate" class="form-control" oninput="updateTodoList()"/>
+        </div>
         <hr>
         <div id="todoListView">
           <table class="table table-hover">
