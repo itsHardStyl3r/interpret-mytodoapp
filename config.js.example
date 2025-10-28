@@ -1,0 +1,5 @@
+window.CONFIG = {
+    jsonbin_api_key: "",
+    jsonbin_bin_id: "",
+    jsonbin_bin_version: "latest"
+};
