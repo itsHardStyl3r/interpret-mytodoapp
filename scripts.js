@@ -148,6 +148,8 @@ let addTodo = async function () {
     const newPlace = inputPlace.value;
     const newDate = new Date(inputDate.value);
 
+    const category = await geminiCategory(newTitle, newDescription);
+
     let newTodo = {
         title: newTitle, description: newDescription, place: newPlace, category: category || '', dueDate: newDate
     };
@@ -155,4 +157,36 @@ let addTodo = async function () {
     // window.localStorage.setItem("todos", JSON.stringify(todoList));
     await saveToJSON();
     updateTodoList();
+}
+
+const GEMINI_API_KEY = (window.CONFIG && window.CONFIG.gemini_api_key) || "";
+
+async function geminiCategory(title, description) {
+    const categories = ["uczelnia", "prywatne", "praca", "opieka", "zakupy", "inne", "zdrowie", "finanse", "spotkania", "podróże", "nauka", "rozrywka", "sport", "kultura", "rodzina", "dom"];
+    const prompt = `Masz nowy task to-do: \nTytuł: ${title}\nOpis: ${description}\n.Z wybranych kategorii: ${categories.join("; ")}. Przypisz najbardziej odpowiednią kategorię do tego zadania. Odpowiedz tylko nazwą kategorii. Jeśli żadna kategoria nie pasuje odpowiedz "inne".`;
+    const payload = {contents: [{parts: [{text: prompt}]}]};
+
+    try {
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": GEMINI_API_KEY
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        let text = '';
+        if (data && Array.isArray(data.candidates) && data.candidates.length > 0) {
+            const cand = data.candidates[0];
+            if (cand.content && Array.isArray(cand.content.parts)) {
+                text = cand.content.parts.map(p => p.text || "").join(" ").trim();
+            }
+        }
+        return text || "inne";
+    } catch (err) {
+        console.warn("Błąd klasyfikacji:", err);
+        return "inne";
+    }
 }

@@ -1,5 +1,6 @@
 window.CONFIG = {
     jsonbin_api_key: "",
     jsonbin_bin_id: "",
-    jsonbin_bin_version: "latest"
+    jsonbin_bin_version: "latest",
+    "gemini_api_key": ""
 };
